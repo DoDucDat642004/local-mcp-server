@@ -1,4 +1,4 @@
-# ChatGPT-MCP-Local
+# Local MCP Server (`ChatGPT-MCP-Local` / `local-mcp-server`)
 
 Connect a local folder to ChatGPT on the web using OpenAI Secure MCP Tunnel. Use Terminal on macOS or Windows PowerShell on Windows. Run only the blocks for your system, in order, in the same window.
 
@@ -202,3 +202,7 @@ For initial setup, open **Plugins → + → Add custom MCP server**, choose **Co
 
 
 **Video test :** https://www.youtube.com/watch?v=dw45TcG9fH8
+
+## Local regression tests
+
+After installing requirements, run `python -m unittest -v test_smoke` (**6/6** live stdio regression tests) with the project virtual environment active. On macOS and Linux, these tests use temporary folders and a real stdio MCP session to verify file operations, path containment and the configured command allowlist. A tunnel and API key are not required.
