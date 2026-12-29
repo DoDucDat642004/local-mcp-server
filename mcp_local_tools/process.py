@@ -21,8 +21,10 @@ async def capture(argv, *, cwd=None, env=None, timeout, limit, merge_errors=Fals
         with anyio.move_on_after(timeout) as deadline:
             async for chunk in process.stdout:
                 remaining = limit - len(prefix)
-                prefix.extend(chunk[:remaining])
-                truncated |= len(chunk) > remaining
+                if remaining > 0:
+                    prefix.extend(chunk[:remaining])
+                if len(chunk) > max(remaining, 0):
+                    truncated = True
             await process.wait()
         return bytes(prefix), truncated, None if deadline.cancel_called else process.returncode
     finally:

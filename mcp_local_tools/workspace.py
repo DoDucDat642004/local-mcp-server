@@ -1,5 +1,6 @@
 """Scoped edits, working-tree status and operator-configured project tasks."""
 
+import os
 import shutil
 
 from mcp.types import ToolAnnotations
@@ -26,6 +27,12 @@ def register(server, roots, target, read, update, commands):
             roots[root],
             [git, "--no-optional-locks", "-c", "core.fsmonitor=false", "status",
              "--short", "--no-renames", "--untracked-files=all", "--", "."],
+            extra_env={
+                "GIT_NO_LAZY_FETCH": "1",
+                "GIT_TERMINAL_PROMPT": "0",
+                "GIT_CONFIG_NOSYSTEM": "1",
+                "GIT_CONFIG_GLOBAL": os.devnull,
+            },
         )
 
     if commands:

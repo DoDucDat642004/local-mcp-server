@@ -7,13 +7,17 @@ from mcp.types import ToolAnnotations
 from .limits import TYPECHECK_OUTPUT_BYTES, TYPECHECK_TIMEOUT
 
 
-async def run_project_command(working_dir, command) -> dict[str, int | bool | str | None]:
+async def run_project_command(
+    working_dir, command, extra_env: dict[str, str] | None = None
+) -> dict[str, int | bool | str | None]:
     # Pass basic platform settings without passing tunnel or API credentials.
     allowed_env = {
         "HOME", "USERPROFILE", "PATH", "SYSTEMROOT", "WINDIR",
         "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL", "LOCALAPPDATA", "APPDATA",
     }
     env = {name: value for name, value in os.environ.items() if name.upper() in allowed_env}
+    if extra_env:
+        env.update(extra_env)
     excerpt, truncated, exit_code = await capture(
         command, cwd=working_dir, env=env, timeout=TYPECHECK_TIMEOUT,
         limit=TYPECHECK_OUTPUT_BYTES, merge_errors=True,
