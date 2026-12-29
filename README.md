@@ -1,12 +1,21 @@
-# Local MCP Server (`ChatGPT-MCP-Local` / `local-mcp-server`)
+# Local MCP Server (`local-mcp-server`)
 
-Connect a local folder to ChatGPT on the web using OpenAI Secure MCP Tunnel. Use Terminal on macOS or Windows PowerShell on Windows. Run only the blocks for your system, in order, in the same window.
+[![MCP Smoke Tests CI](https://github.com/DoDucDat642004/local-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/DoDucDat642004/local-mcp-server/actions/workflows/ci.yml)
+
+Cross-platform Python stdio **Model Context Protocol (MCP SDK v1 & v2)** server that exposes sandboxed local workspace tools, macOS Spotlight discovery, and allowlisted `mypy` static type checking to ChatGPT via OpenAI Secure MCP Tunnel.
+
+## Engineering Architecture & Sandbox Security Model
+
+- **10-Tool Stdio JSON-RPC Surface (`server.py`, `mcp_local_tools/`)**: Exposes `list_allowed_directories`, `browse_files`, `search_text`, `read_file`, `write_file`, `edit_file`, `delete_file`, `create_directory`, `find_local_files` (optional macOS Spotlight), and `run_typecheck`, compatible across both MCP Python SDK `1.x` (`FastMCP`) and `2.x` (`MCPServer`).
+- **Kernel-Level Path & Link Containment (`mcp_local_tools/filesystem.py`)**: Resolves every workspace operation relative to pinned root descriptors using `O_NOFOLLOW` `dir_fd` traversal on POSIX, hard-link count verification (`st_nlink == 1`), Windows `FILE_FLAG_OPEN_REPARSE_POINT` reparse-point rejection, and atomic temporary-file replacement—preventing `..` traversal, symlink escapes, and hard-link aliasing outside shared roots.
+- **Fixed-Executable Subprocess Policy**: `run_typecheck` executes only the administrator-configured Python/checker binary (`--typecheck-executable` + explicit `--typecheck-arg` tuple) with bounded wall-clock timeout enforcement and zero shell interpolation.
+- **Cross-Platform Matrix CI (`test_smoke.py`)**: Verified on both `ubuntu-latest` and `macos-latest` across **6/6** live subprocess stdio integration suites (100 sequential reads, 50 CRUD cycles, parallel client reconnects, traversal/symlink/hard-link rejection, and subprocess timeout enforcement).
 
 ## Before you start
 
 1. Check your ChatGPT workspace. Open the settings for apps or plugins and start adding a custom MCP server. Look for **Tunnel** under **Connection**. If it is missing, ask your workspace administrator about access before installing anything.
 2. Install Python 3.12 from the Python Software Foundation. On Windows, include the Python launcher (`py`). [Python downloads](https://www.python.org/downloads/)
-3. Get the folder server from the project maintainer’s repository. Select **Code → Download ZIP**, extract it, and locate the folder containing both `server.py` and `mcp_local_tools/`. This is the community project that handles file operations on your computer. [Project source on GitHub](https://github.com/DoDucDat642004/ChatGPT-MCP-Local)
+3. Get the folder server from the project maintainer’s repository. Select **Code → Download ZIP**, extract it, and locate the folder containing both `server.py` and `mcp_local_tools/`. This is the community project that handles file operations on your computer. [Project source on GitHub](https://github.com/DoDucDat642004/local-mcp-server)
 
 The tunnel client is a separate download published by OpenAI. The installation commands below use the ZIP files listed under **Assets** for release **v0.0.21**. You can inspect the publisher, version, and filenames before running the commands. [OpenAI tunnel client release](https://github.com/openai/tunnel-client/releases/tag/v0.0.21)
 
