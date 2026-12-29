@@ -27,7 +27,7 @@ async def search_index(name: str) -> dict[str, list[str] | bool]:
         raise ValueError("Spotlight could not complete the search.")
     # Keep only complete NUL-delimited paths and filter by the literal basename.
     needle = name.casefold()
-    matches = []
+    matches: list[str] = []
     for raw in data[:MAX_OUTPUT_BYTES].split(b"\0")[:-1]:
         path = Path(os.fsdecode(raw))
         if path.is_absolute() and needle in path.name.casefold():

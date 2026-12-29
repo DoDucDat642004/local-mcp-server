@@ -7,10 +7,17 @@ import re
 import sys
 from pathlib import Path
 
-try:
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
     from mcp.server.fastmcp import FastMCP
-except ModuleNotFoundError:
-    from mcp.server.mcpserver import MCPServer as FastMCP
+else:
+    try:
+        from mcp.server.fastmcp import FastMCP
+    except ModuleNotFoundError as exc:
+        if exc.name != "mcp.server.fastmcp":
+            raise
+        from mcp.server.mcpserver import MCPServer as FastMCP
 
 from mcp_local_tools import (
     browse_files,

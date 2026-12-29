@@ -2,6 +2,7 @@
 
 import os
 import stat
+import sys
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from threading import RLock
@@ -16,6 +17,8 @@ _WINDOWS_RESERVED_NAMES = frozenset(
 
 @contextmanager
 def pin_windows_path(path: Path, *, directory: bool):
+    if sys.platform != "win32":
+        raise OSError("Windows file handles require Windows.")
     import ctypes
     from ctypes import wintypes
 
@@ -116,7 +119,7 @@ def make_file_access(roots: dict[str, Path]):
             yield resolved
 
     def regular_file(info: os.stat_result) -> None:
-        if windows and info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        if sys.platform == "win32" and windows and info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
             raise ValueError("Windows reparse points are not supported.")
         # Reject st_nlink != 1 so hard links pointing outside the shared root cannot be read or mutated.
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
