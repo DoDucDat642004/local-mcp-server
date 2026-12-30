@@ -132,11 +132,13 @@ class StdioSmokeTests(unittest.IsolatedAsyncioTestCase):
             await self.fail(session, "read_file", root="unregistered", path="outside.txt")
             await self.fail(session, "create_file", path="../outside.txt", content="changed")
             hardlink = root / "hardlink.txt"
+            hardlink_created = False
             try:
                 os.link(outside, hardlink)
+                hardlink_created = True
             except (OSError, NotImplementedError):
-                pass
-            else:
+                hardlink_created = False
+            if hardlink_created:
                 try:
                     await self.fail(session, "read_file", path="hardlink.txt")
                     await self.fail(session, "update_file", path="hardlink.txt", content="changed")
@@ -144,11 +146,13 @@ class StdioSmokeTests(unittest.IsolatedAsyncioTestCase):
                 finally:
                     hardlink.unlink()
             link = root / "symlink.txt"
+            symlink_created = False
             try:
                 link.symlink_to(outside)
+                symlink_created = True
             except (OSError, NotImplementedError):
-                pass
-            else:
+                symlink_created = False
+            if symlink_created:
                 try:
                     await self.fail(session, "read_file", path="symlink.txt")
                     await self.fail(session, "update_file", path="symlink.txt", content="changed")
